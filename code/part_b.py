@@ -1,88 +1,83 @@
+# ============================================================
+# BITSoM CAPSTONE PROJECT
+# INDIA TIER-2 OPPORTUNITY MAP
+# PART B: STATE ANALYSIS AND CORRELATION
+# ============================================================
+
 import sys
 sys.path.insert(0, ".")
 
 import os
 import pandas as pd
 
-from helpers import fmt
-
-# Import cleaning function from Part A
 from part_a import prepare_data
+from helpers import fmt, count_distinct
 
 
-# ---------------------------------------
-# FUNCTION: PERFORM PART B ANALYSIS
-# ---------------------------------------
+# ============================================================
+# PART B.1: STATE-LEVEL ANALYSIS
+# ============================================================
 
-def analyse_part_b():
+def state_level_analysis():
 
-    # STEP 1: Load cleaned Tier-2 data
+    # STEP 1: LOAD CLEANED TIER-2 DATA FROM PART A
 
-    cleaned_data, tier2_data, part_a_results = prepare_data()
+    cleaned, tier2, part_a_results = prepare_data()
 
-
-    # STEP 2: Calculate state-level indicators
-
-    state_district_counts = tier2_data.groupby(
-        "state"
-    )["district_id"].count()
-
-    state_mean_growth = tier2_data.groupby(
-        "state"
-    )["growth_pct"].mean()
-
-    state_mean_literacy = tier2_data.groupby(
-        "state"
-    )["literacy_pct"].mean()
-
-    state_mean_internet = tier2_data.groupby(
-        "state"
-    )["internet_users_pct"].mean()
-
-
-    # STEP 3: Combine state-level calculations
+    # STEP 2: GROUP DISTRICTS BY STATE
 
     state_table = pd.DataFrame({
 
-        "districts": state_district_counts,
+        "districts": tier2.groupby("state")[
+            "district_id"
+        ].count(),
 
-        "mean_growth_pct": state_mean_growth,
+        "mean_growth_pct": tier2.groupby("state")[
+            "growth_pct"
+        ].mean(),
 
-        "mean_literacy_pct": state_mean_literacy,
+        "mean_literacy_pct": tier2.groupby("state")[
+            "literacy_pct"
+        ].mean(),
 
-        "mean_internet_pct": state_mean_internet
+        "mean_internet_pct": tier2.groupby("state")[
+            "internet_users_pct"
+        ].mean()
 
     })
 
-
-    # STEP 4: Sort table by growth descending
+    # STEP 3: SORT STATES BY AVERAGE POPULATION GROWTH
 
     state_table = state_table.sort_values(
         by="mean_growth_pct",
         ascending=False
     )
 
+    # STEP 4: SAVE STATE TABLE
 
-    # STEP 5: Calculate state count
+    os.makedirs("outputs", exist_ok=True)
 
-    state_count_tier2 = len(state_table)
-
-
-    # STEP 6: Identify top state by growth
-
-    growth_sorted = state_table.sort_values(
-        by="mean_growth_pct",
-        ascending=False
+    state_table.to_csv(
+        "outputs/part_b_state_table.csv",
+        index_label="state",
+        float_format="%.4f"
     )
 
-    top_state_by_growth = growth_sorted.index[0]
+    # STEP 5: COUNT DISTINCT STATES
 
-    top_state_growth_pct = growth_sorted.iloc[0][
+    state_count_tier2 = count_distinct(
+        tier2["state"]
+    )
+
+    # STEP 6: IDENTIFY TOP STATE BY GROWTH
+
+    top_state_by_growth = state_table.index[0]
+
+    top_state_growth_pct = state_table.iloc[0][
         "mean_growth_pct"
     ]
 
-
-    # STEP 7: Identify top state by literacy
+    # STEP 7: IDENTIFY TOP STATE BY LITERACY
 
     literacy_sorted = state_table.sort_values(
         by="mean_literacy_pct",
@@ -95,8 +90,7 @@ def analyse_part_b():
         "mean_literacy_pct"
     ]
 
-
-    # STEP 8: Identify top state by internet
+    # STEP 8: IDENTIFY TOP STATE BY INTERNET ADOPTION
 
     internet_sorted = state_table.sort_values(
         by="mean_internet_pct",
@@ -109,8 +103,48 @@ def analyse_part_b():
         "mean_internet_pct"
     ]
 
+    # STEP 9: STORE PART B.1 RESULTS
 
-    # STEP 9: Define correlation indicators
+    results = {
+
+        "state_count_tier2": int(
+            state_count_tier2
+        ),
+
+        "top_state_by_growth": top_state_by_growth,
+
+        "top_state_growth_pct": float(
+            top_state_growth_pct
+        ),
+
+        "top_state_by_literacy": top_state_by_literacy,
+
+        "top_state_literacy_pct": float(
+            top_state_literacy_pct
+        ),
+
+        "top_state_by_internet": top_state_by_internet,
+
+        "top_state_internet_pct": float(
+            top_state_internet_pct
+        )
+
+    }
+
+    return state_table, results
+
+
+# ============================================================
+# PART B.2: CORRELATION ANALYSIS
+# ============================================================
+
+def correlation_analysis():
+
+    # STEP 1: LOAD CLEANED TIER-2 DATA
+
+    cleaned, tier2, part_a_results = prepare_data()
+
+    # STEP 2: SELECT FOUR INDICATORS
 
     indicators = [
         "growth_pct",
@@ -119,15 +153,21 @@ def analyse_part_b():
         "per_capita_income_inr"
     ]
 
+    # STEP 3: CALCULATE CORRELATION MATRIX
 
-    # STEP 10: Calculate correlation matrix
+    correlation_matrix = tier2[indicators].corr()
 
-    correlation_matrix = tier2_data[
-        indicators
-    ].corr()
+    # STEP 4: SAVE CORRELATION MATRIX
 
+    os.makedirs("outputs", exist_ok=True)
 
-    # STEP 11: Extract required correlations
+    correlation_matrix.to_csv(
+        "outputs/part_b_correlation.csv",
+        index_label="indicator",
+        float_format="%.4f"
+    )
+
+    # STEP 5: EXTRACT REQUIRED CORRELATIONS
 
     corr_growth_literacy = correlation_matrix.loc[
         "growth_pct",
@@ -154,8 +194,7 @@ def analyse_part_b():
         "per_capita_income_inr"
     ]
 
-
-    # STEP 12: Identify correlations above 0.70
+    # STEP 6: IDENTIFY HIGH CORRELATION PAIRS
 
     high_correlation_pairs = []
 
@@ -163,33 +202,23 @@ def analyse_part_b():
 
         for j in range(i + 1, len(indicators)):
 
-            indicator_1 = indicators[i]
+            indicator_a = indicators[i]
+            indicator_b = indicators[j]
 
-            indicator_2 = indicators[j]
-
-            correlation_value = correlation_matrix.loc[
-                indicator_1,
-                indicator_2
+            correlation = correlation_matrix.loc[
+                indicator_a,
+                indicator_b
             ]
 
-            if abs(correlation_value) > 0.70:
-
-                pair_name = (
-                    f"{indicator_1} & {indicator_2}"
-                )
+            if abs(correlation) > 0.70:
 
                 high_correlation_pairs.append(
-                    pair_name
+                    f"{indicator_a} & {indicator_b}"
                 )
 
+    # STEP 7: FORMAT HIGH CORRELATION RESULTS
 
-    # STEP 13: Count high-correlation pairs
-
-    pairs_above_0_70_count = len(
-        high_correlation_pairs
-    )
-
-    if pairs_above_0_70_count > 0:
+    if high_correlation_pairs:
 
         pairs_above_0_70 = "; ".join(
             high_correlation_pairs
@@ -199,89 +228,71 @@ def analyse_part_b():
 
         pairs_above_0_70 = "none"
 
+    pairs_above_0_70_count = len(
+        high_correlation_pairs
+    )
 
-    # STEP 14: Store all required results
+    # STEP 8: STORE PART B.2 RESULTS
 
     results = {
 
-        "state_count_tier2":
-            state_count_tier2,
+        "corr_growth_literacy": float(
+            corr_growth_literacy
+        ),
 
-        "top_state_by_growth":
-            top_state_by_growth,
+        "corr_growth_internet": float(
+            corr_growth_internet
+        ),
 
-        "top_state_growth_pct":
-            top_state_growth_pct,
+        "corr_literacy_internet": float(
+            corr_literacy_internet
+        ),
 
-        "top_state_by_literacy":
-            top_state_by_literacy,
+        "corr_internet_income": float(
+            corr_internet_income
+        ),
 
-        "top_state_literacy_pct":
-            top_state_literacy_pct,
+        "corr_literacy_income": float(
+            corr_literacy_income
+        ),
 
-        "top_state_by_internet":
-            top_state_by_internet,
+        "pairs_above_0_70": pairs_above_0_70,
 
-        "top_state_internet_pct":
-            top_state_internet_pct,
-
-        "corr_growth_literacy":
-            corr_growth_literacy,
-
-        "corr_growth_internet":
-            corr_growth_internet,
-
-        "corr_literacy_internet":
-            corr_literacy_internet,
-
-        "corr_internet_income":
-            corr_internet_income,
-
-        "corr_literacy_income":
-            corr_literacy_income,
-
-        "pairs_above_0_70":
-            pairs_above_0_70,
-
-        "pairs_above_0_70_count":
+        "pairs_above_0_70_count": int(
             pairs_above_0_70_count
+        )
 
     }
 
-    return state_table, correlation_matrix, results
+    return correlation_matrix, results
 
 
-# ---------------------------------------
+# ============================================================
 # MAIN PROGRAM
-# ---------------------------------------
+# ============================================================
 
 if __name__ == "__main__":
 
-    state_table, correlation_matrix, results = analyse_part_b()
+    # RUN PART B.1
 
-    # Create output folder
-    os.makedirs("outputs", exist_ok=True)
-
-
-    # Save state-level CSV
-
-    state_table.to_csv(
-        "outputs/part_b_state_table.csv",
-        index_label="state",
-        float_format="%.4f"
+    state_table, state_results = (
+        state_level_analysis()
     )
 
+    # RUN PART B.2
 
-    # Save correlation CSV
-
-    correlation_matrix.to_csv(
-        "outputs/part_b_correlation.csv",
-        index_label="indicator",
-        float_format="%.4f"
+    correlation_matrix, correlation_results = (
+        correlation_analysis()
     )
 
+    # COMBINE ALL 14 REQUIRED RESULTS
 
-    # Save Part B results
+    all_results = {
+        **state_results,
+        **correlation_results
+    }
+
+    # SAVE RESULTS
 
     with open(
         "outputs/part_b_results.txt",
@@ -289,19 +300,40 @@ if __name__ == "__main__":
         encoding="utf-8"
     ) as file:
 
-        for key, value in results.items():
+        for key, value in all_results.items():
 
             file.write(
                 f"{key} = {fmt(value)}\n"
             )
 
+    # DISPLAY RESULTS
 
-    print("PART B COMPLETED SUCCESSFULLY!")
+    print("\n================================")
+    print("PART B: ANALYSIS COMPLETED")
+    print("================================")
 
-    print("Results saved to: outputs/part_b_results.txt")
+    print("\nPART B.1: STATE-LEVEL RESULTS")
 
-    print("State table saved to: outputs/part_b_state_table.csv")
+    for key, value in state_results.items():
 
-    print("Correlation saved to: outputs/part_b_correlation.csv")
+        print(
+            f"{key} = {fmt(value)}"
+        )
 
-    print("Total Results:", len(results))
+    print("\nPART B.2: CORRELATION RESULTS")
+
+    for key, value in correlation_results.items():
+
+        print(
+            f"{key} = {fmt(value)}"
+        )
+
+    print("\nCORRELATION MATRIX")
+
+    print(correlation_matrix)
+
+    print("\nFILES GENERATED:")
+
+    print("outputs/part_b_results.txt")
+    print("outputs/part_b_state_table.csv")
+    print("outputs/part_b_correlation.csv")
