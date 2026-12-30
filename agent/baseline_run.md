@@ -17,19 +17,56 @@ reasonable weighting?
 
 ## Assistant Reply (Verbatim)
 
-I’d shortlist the districts based on market attractiveness, purchasing power, population growth, competitive intensity, distribution readiness, and launch costs—rather than population alone.
+To identify the ten strongest Tier-2 districts and distinguish robust choices from weighting-sensitive ones, I’d use a multi-criteria ranking rather than rely on a single composite score.
 
-To identify the ten strongest districts and the ones that remain attractive under different weighting assumptions, I need to know the brand’s product category.
+The key distinction is:
 
-Is this for an FMCG, fashion/beauty, consumer durables, healthcare, or another category?
+- Launch shortlist: the ten districts with the strongest overall opportunity.
+- Safe under any reasonable weighting: districts that remain in the shortlist even when the relative importance of market size, purchasing power, growth, competition and distribution readiness changes.
 
-Also, should the shortlist cover all of India or Maharashtra only?
+Provisional ten-district shortlist
 
-I’ll then provide:
+Assuming this is an Indian consumer-facing brand with a broad retail or FMCG distribution model, I would start with the following ten markets:
 
-1. The ten recommended districts, ranked 1–10.
-2. A weighted scorecard covering demand, affordability, growth, competition and distribution.
-3. A sensitivity analysis showing which districts consistently rank in the top ten under alternative reasonable weightings.
-4. A clear distinction between robust launch priorities and weighting-dependent candidates.
+Priority | District / market | Strategic rationale
+1 | Jaipur | Large consumer base, tourism and retail depth
+2 | Lucknow | Large urban catchment and regional influence
+3 | Indore | Commercial hub and strong consumer market
+4 | Coimbatore | Industrial base and established retail ecosystem
+5 | Surat | Commercial activity and substantial consumer demand
+6 | Nagpur | Central India distribution potential
+7 | Vadodara | Industrial and educational catchment
+8 | Nashik | Growing urban market and regional reach
+9 | Bhubaneswar | Eastern regional gateway
+10 | Mysuru | Established consumption and tourism market
 
-For district-level market potential, MICA's Market Potential Index (https://mica-mimi.in/?utm_source=chatgpt.com) is one useful reference; it provides separate urban, rural and overall district indices.
+These are an initial strategic shortlist, not a statistically validated district ranking. The market-selection rationale is consistent with broader Indian retail and distribution research.
+
+Alok Kapoor Advisory
+
++2
+
+Which are safe under different weightings?
+
+I would provisionally separate the markets this way:
+
+- Core candidates: Jaipur, Lucknow, Indore, Coimbatore and Surat.
+- Strong but more weighting-sensitive: Nagpur, Vadodara and Nashik.
+- Conditional candidates: Bhubaneswar and Mysuru.
+
+Importantly, I would not yet call any district mathematically safe under every reasonable weighting. That requires sensitivity testing against the underlying district-level data.
+
+One important clarification
+
+Which brand/category is this shortlist for?
+
+For example, FMCG, beauty and personal care, apparel, consumer electronics, or another category.
+
+If you share the existing district dataset or scoring model as well, I can produce:
+
+1. The definitive top ten districts.
+2. A weighting-sensitivity ranking.
+3. The districts that remain in the top ten across all reasonable scenarios.
+4. The marginal districts that enter or leave depending on the weighting.
+
+That will distinguish genuinely robust launch markets from districts that only rank highly because of the scoring assumptions.
