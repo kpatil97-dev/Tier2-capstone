@@ -122,17 +122,6 @@ python code/part_b.py
 python code/part_c.py
 ```
 
-### Step 8: Generate additional documents
-
-```powershell
-python code/generate_grounding.py
-python code/generate_verification.py
-python code/generate_chart_spec.py
-python code/generate_executive_memo.py
-```
-
-All commands must be executed from the repository root.
-
 ## 6. Data Cleaning Rules
 
 The following rules are applied in Part A.
