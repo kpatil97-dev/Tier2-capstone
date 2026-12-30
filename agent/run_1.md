@@ -12,7 +12,7 @@ ChatGPT
 Which ten Tier-2 districts should the brand shortlist
 for launch, and which of them are safe under any
 reasonable weighting?
-Agent Spec
+
 # AI Agent Specification
 
 ## 1. Agent Name
@@ -158,7 +158,6 @@ Clearly state that the dataset is synthetic.
 Do not present the invented districts or
 indicators as real Indian market statistics.
 
-Grounding Pack
 # Grounding Pack: Tier-2 Market Expansion Advisor
 
 ## 1. Verified Business Facts
